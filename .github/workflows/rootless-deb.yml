@@ -40,7 +40,7 @@ jobs:
           pod --version
           command -v ldid
           ldid 2>&1 | head -2 || true
-          git clone --depth 1 https://github.com/theos/theos "$HOME/theos"
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/theos/theos "$HOME/theos"
       - name: Build rootless deb
         run: |
           export PATH="$HOME/gems/bin:$HOME/bin:$PATH"
