@@ -12,13 +12,7 @@ jobs:
           fetch-depth: 0
       - name: Install dependencies
         run: |
-          brew install cocoapods
-          if ! command -v ldid >/dev/null 2>&1; then
-            git clone --depth 1 https://github.com/theos/ldid /tmp/ldid
-            cd /tmp/ldid
-            xcodebuild -quiet -project ldid.xcodeproj -configuration Release
-            sudo cp build/Release/ldid /usr/local/bin/ldid
-          fi
+          brew install cocoapods ldid
           git clone --depth 1 https://github.com/theos/theos "$HOME/theos"
       - name: Build rootless deb
         run: THEOS="$HOME/theos" sh Scripts/build-rootless.sh
