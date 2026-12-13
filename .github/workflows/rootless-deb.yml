@@ -6,13 +6,13 @@ on:
       runner:
         description: macOS runner label
         required: false
-        default: macos-15-intel
+        default: macos-15
         type: choice
         options:
-          - macos-15-intel
-          - macos-26-intel
           - macos-15
           - macos-26
+          - macos-15-intel
+          - macos-26-intel
 
 jobs:
   build:
@@ -23,10 +23,21 @@ jobs:
           fetch-depth: 0
       - name: Install dependencies
         run: |
-          brew install cocoapods ldid
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_ENV_HINTS=1
+          if [ "$RUNNER_ARCH" = "ARM64" ]; then
+            brew install cocoapods ldid
+          else
+            export GEM_HOME="$HOME/gems" PATH="$HOME/gems/bin:/usr/local/opt/ruby/bin:$PATH"
+            command -v pod >/dev/null 2>&1 || gem install cocoapods --no-document
+            brew install ldid
+          fi
+          pod --version
+          command -v ldid
           git clone --depth 1 https://github.com/theos/theos "$HOME/theos"
       - name: Build rootless deb
-        run: THEOS="$HOME/theos" sh Scripts/build-rootless.sh
+        run: |
+          export PATH="$HOME/gems/bin:$HOME/bin:$PATH"
+          THEOS="$HOME/theos" sh Scripts/build-rootless.sh
       - uses: actions/upload-artifact@v4
         with:
           name: reprovision-rootless-deb
