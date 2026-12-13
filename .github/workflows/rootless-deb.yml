@@ -6,13 +6,13 @@ on:
       runner:
         description: macOS runner label
         required: false
-        default: macos-15
+        default: macos-15-intel
         type: choice
         options:
-          - macos-15
-          - macos-26
           - macos-15-intel
           - macos-26-intel
+          - macos-15
+          - macos-26
 
 jobs:
   build:
@@ -27,12 +27,19 @@ jobs:
           if [ "$RUNNER_ARCH" = "ARM64" ]; then
             brew install cocoapods ldid
           else
-            export GEM_HOME="$HOME/gems" PATH="$HOME/gems/bin:/usr/local/opt/ruby/bin:$PATH"
+            export GEM_HOME="$HOME/gems"
+            for d in /usr/local/opt/ruby/bin /opt/homebrew/opt/ruby/bin; do
+              if [ -x "$d/ruby" ]; then export PATH="$HOME/gems/bin:$d:$PATH"; break; fi
+            done
             command -v pod >/dev/null 2>&1 || gem install cocoapods --no-document
-            brew install ldid
+            mkdir -p "$HOME/bin"
+            curl -fsSL -o "$HOME/bin/ldid" https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+            chmod +x "$HOME/bin/ldid"
+            export PATH="$HOME/bin:$PATH"
           fi
           pod --version
           command -v ldid
+          ldid 2>&1 | head -2 || true
           git clone --depth 1 https://github.com/theos/theos "$HOME/theos"
       - name: Build rootless deb
         run: |
